@@ -1,0 +1,161 @@
+import AppFooterComponent from "@/components/AppFooterComponent";
+import {
+  createEmptyWorkshopForm,
+  validateWorkshopForm,
+} from "@/components/workshops/workshopValidation";
+import { showErrorAlert, showSuccessAlert } from "@/services/appAlert";
+import { WorkShopFormData, workshopService } from "@/services/workshopService";
+import { useRouter } from "expo-router";
+import React, { useEffect, useMemo, useState } from "react";
+import { SafeAreaView, ScrollView, Text, View } from "react-native";
+import { FormInput, FormSelect } from "../files/FormControls";
+import { formScreenStyles as s } from "../files/FormScreenStyles";
+
+export default function AddWorkshopScreen() {
+  const router = useRouter();
+  const [values, setValues] = useState<WorkShopFormData>(
+    createEmptyWorkshopForm(),
+  );
+  const [loading, setLoading] = useState(false);
+  const [workshopTypes, setWorkshopTypes] = useState<
+    { id: string; name: string }[]
+  >([]);
+
+  const errors = useMemo(() => validateWorkshopForm(values), [values]);
+  const workshopTypeOptions = useMemo(
+    () =>
+      workshopTypes.map((item) => ({
+        label: item.name,
+        value: item.id,
+      })),
+    [workshopTypes],
+  );
+
+  useEffect(() => {
+    void loadTypes();
+  }, []);
+
+  async function loadTypes() {
+    try {
+      const response = await workshopService.getworkShopType();
+      if (response.success) {
+        setWorkshopTypes(response.data);
+      }
+    } catch {
+      showErrorAlert("Error", "Could not load workshop types");
+    }
+  }
+
+  async function onSubmit() {
+    if (Object.keys(errors).length > 0) {
+      showErrorAlert("Validation", "Please fix the form fields");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await workshopService.createWorksShop(values);
+      if (response.success) {
+        showSuccessAlert("Success", "Workshop created successfully");
+        router.replace("/workshops" as never);
+      } else {
+        showErrorAlert(
+          "Error",
+          response.message ?? "Could not create workshop",
+        );
+      }
+    } catch {
+      showErrorAlert("Error", "Could not create workshop");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <SafeAreaView style={s.screen}>
+      <ScrollView
+        contentContainerStyle={s.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={s.pageHeader}>
+          <Text style={s.eyebrow}>Workshop</Text>
+          <Text style={s.pageTitle}>New Workshop</Text>
+          <Text style={s.pageSubtitle}>Register a service location</Text>
+        </View>
+
+        <View style={s.section}>
+          <View style={s.sectionHeaderRow}>
+            <View style={s.sectionAccentBar} />
+            <Text style={s.sectionLabel}>Details</Text>
+          </View>
+          <View style={s.card}>
+            <FormInput
+              label="Name"
+              required
+              value={values.name}
+              onChangeText={(v) => setValues((prev) => ({ ...prev, name: v }))}
+              placeholder="Workshop name"
+              error={errors.name}
+              autoCapitalize="words"
+            />
+
+            <FormInput
+              label="Address"
+              required
+              value={values.address}
+              onChangeText={(v) =>
+                setValues((prev) => ({ ...prev, address: v }))
+              }
+              placeholder="Workshop address"
+              error={errors.address}
+            />
+
+            <FormInput
+              label="Phone"
+              required
+              value={values.phone}
+              onChangeText={(v) => setValues((prev) => ({ ...prev, phone: v }))}
+              placeholder="+34 123 456 789"
+              keyboardType="phone-pad"
+              error={errors.phone}
+            />
+          </View>
+        </View>
+
+        <View style={s.section}>
+          <View style={s.sectionHeaderRow}>
+            <View style={s.sectionAccentBar} />
+            <Text style={s.sectionLabel}>Workshop type</Text>
+          </View>
+          <View style={s.card}>
+            <FormSelect
+              label="Workshop type"
+              required
+              value={values.worksShopTypeId}
+              options={workshopTypeOptions}
+              onChange={(v) =>
+                setValues((prev) => ({ ...prev, worksShopTypeId: v }))
+              }
+              placeholder="Select workshop type"
+              error={errors.worksShopTypeId}
+              loading={workshopTypes.length === 0 && !loading}
+              emptyText="No workshop types available"
+            />
+          </View>
+        </View>
+      </ScrollView>
+
+      <AppFooterComponent
+        showBackButton
+        showHomeButton
+        showSaveButton
+        saveButtonText="Save"
+        saveButtonDisabled={Object.keys(errors).length > 0}
+        saveButtonLoading={loading}
+        customBackRoute="/workshops"
+        onSave={() => void onSubmit()}
+      />
+    </SafeAreaView>
+  );
+}

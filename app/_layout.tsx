@@ -1,15 +1,21 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import {
+    DarkTheme,
+    DefaultTheme,
+    ThemeProvider,
+} from "@react-navigation/native";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import "react-native-reanimated";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { AppAlertsHost } from "@/components/AppAlertsHost";
+import { AppThemeProvider, useAppTheme } from "@/contexts/AppThemeContext";
+import { I18nProvider } from "@/contexts/I18nContext";
+import HeaderBrand from "../components/HeaderBrand";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
   const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
 
   if (!loaded) {
@@ -18,12 +24,51 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
+    <AppThemeProvider>
+      <I18nProvider>
+        <RootNavigator />
+      </I18nProvider>
+    </AppThemeProvider>
+  );
+}
+
+function RootNavigator() {
+  const { resolvedColorScheme } = useAppTheme();
+
+  return (
+    <ThemeProvider
+      value={resolvedColorScheme === "dark" ? DarkTheme : DefaultTheme}
+    >
+      <Stack
+        screenOptions={{
+          headerTitle: () => <HeaderBrand />,
+          headerTitleAlign: "center",
+          headerShadowVisible: false,
+          headerStyle: {
+            backgroundColor:
+              resolvedColorScheme === "dark" ? "#0F172A" : "#FFFFFF",
+          },
+        }}
+      >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="dashboard" options={{ title: "Dashboard" }} />
+        <Stack.Screen name="workshops" options={{ headerShown: false }} />
+        <Stack.Screen name="vehicles" options={{ headerShown: false }} />
+        <Stack.Screen name="maintenances" options={{ headerShown: false }} />
+        <Stack.Screen name="expenses" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="maintenances/add"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="profile" options={{ headerShown: false }} />
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" />
       </Stack>
-      <StatusBar style="auto" />
+      <AppAlertsHost />
+      <StatusBar style={resolvedColorScheme === "dark" ? "light" : "dark"} />
     </ThemeProvider>
   );
 }

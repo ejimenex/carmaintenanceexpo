@@ -32,8 +32,13 @@ yarn-error.*
 
 # local env files
 .env*.local
+config/environment.ts
 
 # typescript
 *.tsbuildinfo
 
 app-example
+
+
+#Ignore vscode AI rules
+.github\instructions\codacy.instructions.md
