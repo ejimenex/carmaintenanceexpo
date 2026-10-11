@@ -155,7 +155,7 @@ export interface ProcessTaxeDetail {
   description: string;
   amount: number;
   currency: string;
-  id: string;
+  id?: string | null;
 }
 
 export interface MaintenancePartDto {

@@ -363,10 +363,12 @@ class ApiService {
   async postForm<T = any>(
     url: string,
     data: FormData,
+    extraHeaders?: Record<string, string>,
   ): Promise<ApiResponse<T>> {
     return this.makeRequest<T>(url, {
       method: "POST",
       body: data,
+      headers: extraHeaders,
     });
   }
 

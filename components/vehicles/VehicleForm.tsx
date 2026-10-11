@@ -1,15 +1,18 @@
 import {
-  FormButton,
-  FormInput,
-  FormSelect,
-} from "@/app/files/FormControls";
-import { formScreenStyles as s } from "@/app/files/FormScreenStyles";
+  SectionCard,
+  SectionLabel,
+  SelectFieldRow,
+  TextFieldRow,
+} from "@/app/files/FormControlsV2";
+import { colors } from "@/app/files/FormControls";
+import { ImageUploadFieldHandle } from "@/components/ImageUploadField";
+import VehiclePhotoHero from "@/components/vehicles/VehiclePhotoHero";
 import { useI18n } from "@/contexts/I18nContext";
 import {
   Catalog,
   VehicleCreateRequest,
 } from "@/services/translatedModulesService";
-import React, { useMemo } from "react";
+import React, { RefObject, useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 type Props = {
@@ -25,6 +28,8 @@ type Props = {
   loading?: boolean;
   showActions?: boolean;
   submitLabel: string;
+  /** Lets the parent trigger the pending photo upload once the vehicle is saved. */
+  imageUploadRef?: RefObject<ImageUploadFieldHandle | null>;
   onChange: (
     field: keyof VehicleCreateRequest,
     value: string | number | undefined,
@@ -38,13 +43,6 @@ const UNIT_OF_MEASURE_OPTIONS: Catalog[] = [
   { id: "LT", name: "Litros", code: "LITROS" },
 ];
 
-const localStyles = StyleSheet.create({
-  buttonRow: {
-    flexDirection: "row",
-    gap: 12,
-  },
-});
-
 export function VehicleForm({
   title,
   subtitle,
@@ -54,13 +52,9 @@ export function VehicleForm({
   vehicleTypes,
   fuelTypes,
   motorTypes,
-  colors,
-  loading,
-  showActions = true,
-  submitLabel,
+  colors: colorCatalog,
+  imageUploadRef,
   onChange,
-  onSubmit,
-  onCancel,
 }: Props) {
   const { t } = useI18n();
 
@@ -81,7 +75,7 @@ export function VehicleForm({
     [],
   );
   const motorTypeOptions = useMemo(() => mapOptions(motorTypes), [motorTypes]);
-  const colorOptions = useMemo(() => mapOptions(colors), [colors]);
+  const colorOptions = useMemo(() => mapOptions(colorCatalog), [colorCatalog]);
 
   const parseOptionalNumber = (raw: string): number | undefined => {
     if (!raw.trim()) {
@@ -95,22 +89,25 @@ export function VehicleForm({
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={s.content}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View style={s.pageHeader}>
-        <Text style={s.eyebrow}>Vehicle</Text>
-        <Text style={s.pageTitle}>{title}</Text>
-        {subtitle ? <Text style={s.pageSubtitle}>{subtitle}</Text> : null}
+      <View style={styles.header}>
+        <Text style={styles.title}>{title}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
 
-      <View style={s.section}>
-        <View style={s.sectionHeaderRow}>
-          <View style={s.sectionAccentBar} />
-          <Text style={s.sectionLabel}>{t("vehicles.details")}</Text>
-        </View>
-        <View style={s.card}>
-          <FormInput
+      <VehiclePhotoHero
+        ref={imageUploadRef}
+        processCode="VEH"
+        imageUrl={values.imageUrl}
+        onUploaded={(result) => onChange("imageUrl", result.imageUrl)}
+      />
+
+      <View style={styles.section}>
+        <SectionLabel>{t("vehicles.details")}</SectionLabel>
+        <SectionCard>
+          <TextFieldRow
             label={t("vehicles.name")}
             required
             value={values.name}
@@ -120,7 +117,7 @@ export function VehicleForm({
             autoCapitalize="words"
           />
 
-          <FormInput
+          <TextFieldRow
             label={t("vehicles.plateNumber")}
             required
             value={values.plateNumber}
@@ -130,7 +127,7 @@ export function VehicleForm({
             autoCapitalize="characters"
           />
 
-          <FormInput
+          <TextFieldRow
             label={t("vehicles.model")}
             value={values.model || ""}
             onChangeText={(v) => onChange("model", v)}
@@ -138,43 +135,40 @@ export function VehicleForm({
             error={errors.model}
           />
 
-          <FormInput
+          <TextFieldRow
             label={t("vehicles.year")}
-            value={values.year !== undefined && values.year !== null ? String(values.year) : ""}
+            value={
+              values.year !== undefined && values.year !== null
+                ? String(values.year)
+                : ""
+            }
             onChangeText={(v) => onChange("year", parseOptionalNumber(v))}
             placeholder={t("vehicles.yearPlaceholder")}
             error={errors.year}
             keyboardType="number-pad"
           />
 
-          <FormInput
+          <TextFieldRow
             label={t("vehicles.mileage")}
             suffix="km"
-            value={values.mileage !== undefined && values.mileage !== null ? String(values.mileage) : ""}
+            value={
+              values.mileage !== undefined && values.mileage !== null
+                ? String(values.mileage)
+                : ""
+            }
             onChangeText={(v) => onChange("mileage", parseOptionalNumber(v))}
             placeholder={t("vehicles.mileagePlaceholder")}
             error={errors.mileage}
             keyboardType="number-pad"
+            last
           />
-
-          <FormInput
-            label={t("vehicles.imageUrl")}
-            value={values.imageUrl || ""}
-            onChangeText={(v) => onChange("imageUrl", v)}
-            placeholder={t("vehicles.imageUrlPlaceholder")}
-            error={errors.imageUrl}
-            autoCapitalize="none"
-          />
-        </View>
+        </SectionCard>
       </View>
 
-      <View style={s.section}>
-        <View style={s.sectionHeaderRow}>
-          <View style={s.sectionAccentBar} />
-          <Text style={s.sectionLabel}>Catalogs</Text>
-        </View>
-        <View style={s.card}>
-          <FormSelect
+      <View style={styles.section}>
+        <SectionLabel>{t("vehicles.specifications")}</SectionLabel>
+        <SectionCard>
+          <SelectFieldRow
             label={t("vehicles.brand")}
             required
             value={values.brandCode}
@@ -185,7 +179,7 @@ export function VehicleForm({
             loading={brandOptions.length === 0}
           />
 
-          <FormSelect
+          <SelectFieldRow
             label={t("vehicles.vehicleType")}
             required
             value={values.vehicleTypeId}
@@ -196,7 +190,7 @@ export function VehicleForm({
             loading={vehicleTypeOptions.length === 0}
           />
 
-          <FormSelect
+          <SelectFieldRow
             label={t("vehicles.fuelType")}
             required
             value={values.vehicleFuelType}
@@ -207,7 +201,7 @@ export function VehicleForm({
             loading={fuelTypeOptions.length === 0}
           />
 
-          <FormSelect
+          <SelectFieldRow
             label={t("vehicles.unitType")}
             required
             value={values.unitType}
@@ -217,7 +211,7 @@ export function VehicleForm({
             error={errors.unitType}
           />
 
-          <FormSelect
+          <SelectFieldRow
             label={t("vehicles.motorType")}
             required
             value={values.vehicleMotorTypeId}
@@ -228,7 +222,7 @@ export function VehicleForm({
             loading={motorTypeOptions.length === 0}
           />
 
-          <FormSelect
+          <SelectFieldRow
             label={t("vehicles.color")}
             required
             value={values.color}
@@ -237,31 +231,35 @@ export function VehicleForm({
             placeholder={t("vehicles.color")}
             error={errors.color}
             loading={colorOptions.length === 0}
+            last
           />
-        </View>
+        </SectionCard>
       </View>
-
-      {showActions ? (
-        <View style={[s.section, { marginTop: 4 }]}>
-          <View style={localStyles.buttonRow}>
-            <View style={{ flex: 1 }}>
-              <FormButton
-                label={t("common.cancel")}
-                variant="outline"
-                onPress={onCancel}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <FormButton
-                label={submitLabel}
-                variant="primary"
-                onPress={onSubmit}
-                loading={loading}
-              />
-            </View>
-          </View>
-        </View>
-      ) : null}
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: colors.inkMuted,
+  },
+  section: {
+    marginTop: 24,
+  },
+});

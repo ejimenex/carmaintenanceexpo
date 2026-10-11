@@ -1,4 +1,5 @@
 import AppFooterComponent from "@/components/AppFooterComponent";
+import { ImageUploadFieldHandle } from "@/components/ImageUploadField";
 import { VehicleForm } from "@/components/vehicles/VehicleForm";
 import { formScreenStyles as s } from "@/app/files/FormScreenStyles";
 import { useI18n } from "@/contexts/I18nContext";
@@ -13,12 +14,13 @@ import {
 } from "@/services/translatedModulesService";
 import { vehicleService, VehicleCreateRequest } from "@/services/vehicleService";
 import { useRouter } from "expo-router";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SafeAreaView } from "react-native";
 
 export default function AddVehicleScreen() {
   const router = useRouter();
   const { t } = useI18n();
+  const imageUploadRef = useRef<ImageUploadFieldHandle>(null);
   const [values, setValues] = useState<VehicleCreateRequest>(
     createEmptyVehicleForm(),
   );
@@ -66,6 +68,11 @@ export default function AddVehicleScreen() {
     try {
       const response = await vehicleService.createVehicle(values);
       if (response.success) {
+        const newVehicleId = response.data?.id;
+        if (newVehicleId && imageUploadRef.current?.hasPendingUpload) {
+          await imageUploadRef.current.uploadPending(newVehicleId);
+        }
+
         showSuccessAlert("Success", "Vehicle created successfully");
         router.replace("/vehicles" as never);
       } else {
@@ -93,6 +100,7 @@ export default function AddVehicleScreen() {
         loading={loading}
         showActions={false}
         submitLabel={t("vehicles.save")}
+        imageUploadRef={imageUploadRef}
         onChange={(field, value) =>
           setValues((prev) => ({ ...prev, [field]: value }))
         }

@@ -1,9 +1,11 @@
+import { colors } from "@/app/files/FormControls";
 import {
-  FormDateTimeField,
-  FormInput,
-  FormSelect,
-} from "@/app/files/FormControls";
-import { formScreenStyles as s } from "@/app/files/FormScreenStyles";
+  DateFieldRow,
+  SectionCard,
+  SectionLabel,
+  SelectFieldRow,
+  TextFieldRow,
+} from "@/app/files/FormControlsV2";
 import AppFooterComponent from "@/components/AppFooterComponent";
 import { showErrorAlert, showSuccessAlert } from "@/services/appAlert";
 import {
@@ -14,7 +16,7 @@ import {
 } from "@/services/translatedModulesService";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import { SafeAreaView, ScrollView, Text, View } from "react-native";
+import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type Option = { label: string; value: string };
 
@@ -178,27 +180,23 @@ export default function AddInsuranceScreen() {
   }
 
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={s.content}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={s.pageHeader}>
-          <Text style={s.eyebrow}>INSU detail</Text>
-          <Text style={s.pageTitle}>Nueva póliza de seguro</Text>
-          <Text style={s.pageSubtitle}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Nueva póliza de seguro</Text>
+          <Text style={styles.subtitle}>
             Registra la cobertura y el monto asegurado del proceso.
           </Text>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Detalles de la póliza</Text>
-          </View>
-          <View style={s.card}>
-            <FormInput
+        <View style={styles.section}>
+          <SectionLabel>Detalles de la póliza</SectionLabel>
+          <SectionCard>
+            <TextFieldRow
               label="Número de póliza"
               required
               value={values.policyNumber}
@@ -209,7 +207,7 @@ export default function AddInsuranceScreen() {
               error={errors.policyNumber}
             />
 
-            <FormDateTimeField
+            <DateFieldRow
               label="Inicio de cobertura"
               mode="date"
               required
@@ -224,7 +222,7 @@ export default function AddInsuranceScreen() {
               error={errors.coverageStartDate}
             />
 
-            <FormDateTimeField
+            <DateFieldRow
               label="Fin de cobertura"
               mode="date"
               required
@@ -239,7 +237,7 @@ export default function AddInsuranceScreen() {
               error={errors.coverageEndDate}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Monto asegurado"
               required
               value={values.amount}
@@ -251,11 +249,11 @@ export default function AddInsuranceScreen() {
               }
               keyboardType="decimal-pad"
               placeholder="0.00"
-              prefix="$"
+              suffix="$"
               error={errors.amount}
             />
 
-            <FormSelect
+            <SelectFieldRow
               label="Moneda"
               required
               value={values.currency}
@@ -266,8 +264,9 @@ export default function AddInsuranceScreen() {
               placeholder="Seleccionar moneda"
               loading={catalogLoading && currencyOptions.length === 0}
               error={errors.currency}
+              last
             />
-          </View>
+          </SectionCard>
         </View>
       </ScrollView>
 
@@ -288,3 +287,32 @@ export default function AddInsuranceScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: colors.inkMuted,
+  },
+  section: {
+    marginBottom: 24,
+  },
+});

@@ -1,4 +1,5 @@
 import AppFooterComponent from "@/components/AppFooterComponent";
+import { ImageUploadFieldHandle } from "@/components/ImageUploadField";
 import { VehicleForm } from "@/components/vehicles/VehicleForm";
 import { formScreenStyles as s } from "@/app/files/FormScreenStyles";
 import {
@@ -16,7 +17,7 @@ import {
   vehicleService,
 } from "@/services/vehicleService";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, SafeAreaView } from "react-native";
 
 export default function EditVehicleScreen() {
@@ -24,6 +25,7 @@ export default function EditVehicleScreen() {
   const { t } = useI18n();
   const params = useLocalSearchParams<{ id: string }>();
   const vehicleId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const imageUploadRef = useRef<ImageUploadFieldHandle>(null);
 
   const [values, setValues] = useState<VehicleCreateRequest>(
     createEmptyVehicleForm(),
@@ -123,6 +125,10 @@ export default function EditVehicleScreen() {
       const response = await vehicleService.editVehicle(vehicleId, values);
 
       if (response.success) {
+        if (imageUploadRef.current?.hasPendingUpload) {
+          await imageUploadRef.current.uploadPending(vehicleId);
+        }
+
         showSuccessAlert("Success", "Vehicle updated successfully");
         router.replace("/vehicles" as never);
       } else {
@@ -158,6 +164,7 @@ export default function EditVehicleScreen() {
         loading={loading}
         showActions={false}
         submitLabel={t("vehicles.update")}
+        imageUploadRef={imageUploadRef}
         onChange={(field, value) =>
           setValues((prev) => ({ ...prev, [field]: value }))
         }

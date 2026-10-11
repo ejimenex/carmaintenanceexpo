@@ -1,5 +1,10 @@
-import { FormButton, FormInput, FormSelect } from "@/app/files/FormControls";
-import { formScreenStyles as s } from "@/app/files/FormScreenStyles";
+import { colors, FormButton } from "@/app/files/FormControls";
+import {
+  SectionCard,
+  SectionLabel,
+  SelectFieldRow,
+  TextFieldRow,
+} from "@/app/files/FormControlsV2";
 import AppFooterComponent from "@/components/AppFooterComponent";
 import { showErrorAlert, showSuccessAlert } from "@/services/appAlert";
 import {
@@ -177,27 +182,23 @@ export default function AddMaintenancePartsScreen() {
   }
 
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={s.content}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={s.pageHeader}>
-          <Text style={s.eyebrow}>Maintenance part</Text>
-          <Text style={s.pageTitle}>Agregar repuestos</Text>
-          <Text style={s.pageSubtitle}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Agregar repuestos</Text>
+          <Text style={styles.subtitle}>
             Agrega los repuestos usados y envialos en conjunto al proceso.
           </Text>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Nuevo repuesto</Text>
-          </View>
-          <View style={s.card}>
-            <FormInput
+        <View style={styles.section}>
+          <SectionLabel>Nuevo repuesto</SectionLabel>
+          <SectionCard>
+            <TextFieldRow
               label="Nombre"
               required
               value={draft.name}
@@ -207,7 +208,7 @@ export default function AddMaintenancePartsScreen() {
               placeholder="Ej: Filtro de aceite"
             />
 
-            <FormInput
+            <TextFieldRow
               label="Cantidad"
               required
               value={draft.quantity}
@@ -221,7 +222,7 @@ export default function AddMaintenancePartsScreen() {
               placeholder="0"
             />
 
-            <FormSelect
+            <SelectFieldRow
               label="Unidad de medida"
               required
               value={draft.unitOfMeasure}
@@ -233,7 +234,7 @@ export default function AddMaintenancePartsScreen() {
               loading={catalogLoading && unitOfMeasureOptions.length === 0}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Costo"
               required
               value={draft.cost}
@@ -245,27 +246,25 @@ export default function AddMaintenancePartsScreen() {
               }
               keyboardType="decimal-pad"
               placeholder="0"
-              prefix="$"
+              suffix="$"
+              last
             />
+          </SectionCard>
 
-            {draftError ? (
-              <Text style={styles.errorText}>{draftError}</Text>
-            ) : null}
+          {draftError ? (
+            <Text style={styles.errorText}>{draftError}</Text>
+          ) : null}
 
+          <View style={styles.addButtonWrap}>
             <FormButton label="Agregar a la lista" onPress={pushPart} icon="＋" />
           </View>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>
-              Repuestos agregados ({parts.length})
-            </Text>
-          </View>
+        <View style={styles.section}>
+          <SectionLabel>Repuestos agregados ({parts.length})</SectionLabel>
 
           {parts.length === 0 ? (
-            <View style={s.card}>
+            <View style={styles.emptyCard}>
               <Text style={styles.emptyText}>
                 Todavia no has agregado repuestos
               </Text>
@@ -317,63 +316,102 @@ export default function AddMaintenancePartsScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: colors.inkMuted,
+  },
+  section: {
+    marginBottom: 24,
+    gap: 12,
+  },
+  addButtonWrap: {
+    marginTop: -4,
+  },
   errorText: {
-    color: "#B3261E",
+    color: colors.danger,
     fontSize: 12,
     fontWeight: "700",
   },
+  emptyCard: {
+    backgroundColor: colors.card,
+    borderRadius: 22,
+    padding: 20,
+    alignItems: "center",
+  },
   emptyText: {
-    color: "#93A19D",
+    color: colors.inkFaint,
     fontSize: 13,
   },
   list: {
     gap: 8,
   },
   partCard: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E6EBEA",
-    borderRadius: 14,
-    padding: 12,
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    padding: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
+    shadowColor: "#0B1F1B",
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
   },
   partInfo: {
     flex: 1,
   },
   partName: {
-    color: "#10201D",
+    color: colors.ink,
     fontSize: 14,
     fontWeight: "700",
   },
   partMeta: {
-    color: "#5B6B67",
+    color: colors.inkMuted,
     fontSize: 12,
     marginTop: 2,
   },
   removeText: {
-    color: "#B3261E",
+    color: colors.danger,
     fontSize: 12,
     fontWeight: "700",
   },
   totalWrap: {
     marginTop: 4,
-    borderTopWidth: 1,
-    borderTopColor: "#E6EBEA",
     paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#EEF1F0",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   totalLabel: {
-    color: "#5B6B67",
+    color: colors.inkMuted,
     fontSize: 13,
     fontWeight: "700",
   },
   totalValue: {
-    color: "#10201D",
+    color: colors.ink,
     fontSize: 16,
     fontWeight: "800",
   },

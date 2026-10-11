@@ -13,9 +13,11 @@ import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   SafeAreaView,
+  StyleSheet,
   Text,
   TextInput,
   View,
@@ -108,13 +110,29 @@ export default function VehiclesListScreen() {
     })();
   };
 
-  const renderItem = ({ item }: { item: VehicleGetRequest }) => (
+  const renderItem = ({ item }: { item: VehicleGetRequest }) => {
+    const thumbnailUri = item.imageUrl || item.image;
+
+    return (
     <View style={s.listItem}>
-      <Pressable onPress={() => router.push(`/vehicles/detail/${item.id}` as never)}>
-        <Text style={s.listTitle}>{item.name}</Text>
-        <Text style={s.listMeta}>{item.plateNumber}</Text>
-        <Text style={s.listMeta}>{item.brand || "-"}</Text>
-        <Text style={s.listMeta}>{item.vehicleType || "-"}</Text>
+      <Pressable
+        style={localStyles.row}
+        onPress={() => router.push(`/vehicles/detail/${item.id}` as never)}
+      >
+        <View style={localStyles.thumbnail}>
+          {thumbnailUri ? (
+            <Image source={{ uri: thumbnailUri }} style={localStyles.thumbnailImage} />
+          ) : (
+            <Ionicons name="car-sport-outline" size={26} color="#93A19D" />
+          )}
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <Text style={s.listTitle}>{item.name}</Text>
+          <Text style={s.listMeta}>{item.plateNumber}</Text>
+          <Text style={s.listMeta}>{item.brand || "-"}</Text>
+          <Text style={s.listMeta}>{item.vehicleType || "-"}</Text>
+        </View>
       </Pressable>
 
       <View style={s.listActions}>
@@ -168,7 +186,8 @@ export default function VehiclesListScreen() {
         </Pressable>
       </View>
     </View>
-  );
+    );
+  };
 
   const listHeader = (
     <>
@@ -238,3 +257,26 @@ export default function VehiclesListScreen() {
     </SafeAreaView>
   );
 }
+
+const localStyles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  thumbnail: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: "#F1F5F4",
+    borderWidth: 1,
+    borderColor: "#E6EBEA",
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  thumbnailImage: {
+    width: "100%",
+    height: "100%",
+  },
+});

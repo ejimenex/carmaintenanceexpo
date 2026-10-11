@@ -63,6 +63,19 @@ class ExpenseService {
     };
   }
 
+  private extractSingleExpense(input: any): any {
+    if (input && typeof input === "object") {
+      if (Array.isArray(input.items)) {
+        return input.items[0];
+      }
+      if (Array.isArray(input)) {
+        return input[0];
+      }
+    }
+
+    return input;
+  }
+
   private normalizePaged(input: any): ExpensePageData {
     const payload = input?.data ?? input ?? {};
     const rawItems = Array.isArray(payload?.items)
@@ -140,6 +153,33 @@ class ExpenseService {
     return {
       success: true,
       data: payload ? this.normalizeExpense(payload) : undefined,
+    };
+  }
+
+  async getById(id: string): Promise<{
+    success: boolean;
+    message?: string;
+    errors?: string[];
+    data?: ExpenseDto;
+  }> {
+    const response = await apiService.get<any>(`/expense/${id}`);
+    const payload = response.data;
+
+    if (payload && typeof payload === "object" && "success" in payload) {
+      const envelope = payload as BackendEnvelope<any>;
+      const single = this.extractSingleExpense(envelope.data);
+      return {
+        success: Boolean(envelope.success),
+        message: this.buildErrorMessage(envelope.message, envelope.errors),
+        errors: envelope.errors,
+        data: single ? this.normalizeExpense(single) : undefined,
+      };
+    }
+
+    const single = this.extractSingleExpense(payload);
+    return {
+      success: true,
+      data: single ? this.normalizeExpense(single) : undefined,
     };
   }
 

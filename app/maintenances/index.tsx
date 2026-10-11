@@ -172,19 +172,19 @@ export default function MaintenancesScreen() {
     [appliedSearch, load, page.pageNumber, records.length],
   );
 
-  const onView = useCallback((item: ProcessHeaderGetRequest) => {
-    showInfoAlert(
-      "View",
-      `Pending implementation for ${item.processNumber || item.name}`,
-    );
-  }, []);
+  const onView = useCallback(
+    (item: ProcessHeaderGetRequest) => {
+      router.push(`/maintenances/view/${item.id}` as never);
+    },
+    [router],
+  );
 
-  const onEdit = useCallback((item: ProcessHeaderGetRequest) => {
-    showInfoAlert(
-      "Edit",
-      `Pending implementation for ${item.processNumber || item.name}`,
-    );
-  }, []);
+  const onEdit = useCallback(
+    (item: ProcessHeaderGetRequest) => {
+      router.push(`/maintenances/edit/${item.id}` as never);
+    },
+    [router],
+  );
 
   const onAddDetail = useCallback((item: ProcessHeaderGetRequest) => {
     const normalizedType = (item.processType || "").trim().toUpperCase();
@@ -193,6 +193,7 @@ export default function MaintenancesScreen() {
       PART: "/maintenances/parts",
       TALL: "/maintenances/detail",
       INSU: "/maintenances/insurance",
+      TAXE: "/maintenances/taxes",
     };
 
     const targetRoute = routes[normalizedType];

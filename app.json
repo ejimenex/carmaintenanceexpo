@@ -42,6 +42,14 @@
         {
           "locationWhenInUsePermission": "Permite el acceso a tu ubicacion para encontrar talleres cercanos."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permite el acceso a tus fotos para adjuntar imagenes.",
+          "cameraPermission": "Permite el acceso a la camara para tomar fotos.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

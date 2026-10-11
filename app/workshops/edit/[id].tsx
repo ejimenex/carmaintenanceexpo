@@ -7,9 +7,21 @@ import { showErrorAlert, showSuccessAlert } from "@/services/appAlert";
 import { WorkShopFormData, workshopService } from "@/services/workshopService";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, SafeAreaView, ScrollView, Text, View } from "react-native";
-import { FormInput, FormSelect } from "../../files/FormControls";
-import { formScreenStyles as s } from "../../files/FormScreenStyles";
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import {
+  SectionCard,
+  SectionLabel,
+  SelectFieldRow,
+  TextFieldRow,
+} from "../../files/FormControlsV2";
+import { colors } from "../../files/FormControls";
 
 export default function EditWorkshopScreen() {
   const router = useRouter();
@@ -106,32 +118,28 @@ export default function EditWorkshopScreen() {
 
   if (initialLoading) {
     return (
-      <SafeAreaView style={s.centered}>
-        <ActivityIndicator size="large" />
+      <SafeAreaView style={styles.centered}>
+        <ActivityIndicator size="large" color={colors.accent} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={s.content}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={s.pageHeader}>
-          <Text style={s.eyebrow}>Workshop</Text>
-          <Text style={s.pageTitle}>Edit Workshop</Text>
-          <Text style={s.pageSubtitle}>Update workshop information</Text>
+        <View style={styles.header}>
+          <Text style={styles.title}>Edit Workshop</Text>
+          <Text style={styles.subtitle}>Update workshop information</Text>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Details</Text>
-          </View>
-          <View style={s.card}>
-            <FormInput
+        <View style={styles.section}>
+          <SectionLabel>Details</SectionLabel>
+          <SectionCard>
+            <TextFieldRow
               label="Name"
               required
               value={values.name}
@@ -141,7 +149,7 @@ export default function EditWorkshopScreen() {
               autoCapitalize="words"
             />
 
-            <FormInput
+            <TextFieldRow
               label="Address"
               required
               value={values.address}
@@ -152,7 +160,7 @@ export default function EditWorkshopScreen() {
               error={errors.address}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Phone"
               required
               value={values.phone}
@@ -160,17 +168,15 @@ export default function EditWorkshopScreen() {
               placeholder="+34 123 456 789"
               keyboardType="phone-pad"
               error={errors.phone}
+              last
             />
-          </View>
+          </SectionCard>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Workshop type</Text>
-          </View>
-          <View style={s.card}>
-            <FormSelect
+        <View style={styles.section}>
+          <SectionLabel>Workshop type</SectionLabel>
+          <SectionCard>
+            <SelectFieldRow
               label="Workshop type"
               required
               value={values.worksShopTypeId}
@@ -181,9 +187,9 @@ export default function EditWorkshopScreen() {
               placeholder="Select workshop type"
               error={errors.worksShopTypeId}
               loading={workshopTypes.length === 0 && !loading}
-              emptyText="No workshop types available"
+              last
             />
-          </View>
+          </SectionCard>
         </View>
       </ScrollView>
 
@@ -200,3 +206,38 @@ export default function EditWorkshopScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  centered: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bg,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: colors.inkMuted,
+  },
+  section: {
+    marginBottom: 24,
+  },
+});

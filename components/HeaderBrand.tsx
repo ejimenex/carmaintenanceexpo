@@ -145,7 +145,7 @@ export default function HeaderBrand() {
           style={styles.notificationButton}
           onPress={() => router.push("/notifications" as never)}
         >
-          <Ionicons name="notifications-outline" size={20} color="#1D4ED8" />
+          <Ionicons name="notifications-outline" size={22} color="#1D4ED8" />
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{unreadCount > 99 ? "99+" : unreadCount}</Text>
           </View>
@@ -157,11 +157,11 @@ export default function HeaderBrand() {
 
 const styles = StyleSheet.create({
   wrapper: {
-    minWidth: 220,
+    minWidth: 250,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
+    gap: 12,
   },
   container: {
     alignItems: "center",
@@ -170,9 +170,9 @@ const styles = StyleSheet.create({
   },
   notificationButton: {
     position: "relative",
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#EFF6FF",
@@ -181,11 +181,11 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: "absolute",
-    top: -6,
-    right: -8,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
+    top: -7,
+    right: -9,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: "#DC2626",
     paddingHorizontal: 4,
     alignItems: "center",
@@ -193,28 +193,28 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: "#FFFFFF",
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "800",
-    lineHeight: 12,
+    lineHeight: 13,
   },
   logo: {
-    width: 95,
-    height: 59,
-    borderRadius: 17,
+    width: 114,
+    height: 71,
+    borderRadius: 20,
     marginBottom: 2,
   },
   user: {
     color: "#475569",
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: "600",
-    lineHeight: 13,
-    maxWidth: 220,
+    lineHeight: 16,
+    maxWidth: 240,
   },
   userMeta: {
     color: "#64748B",
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "500",
-    lineHeight: 12,
-    maxWidth: 220,
+    lineHeight: 14,
+    maxWidth: 240,
   },
 });

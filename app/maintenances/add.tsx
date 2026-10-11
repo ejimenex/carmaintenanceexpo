@@ -1,10 +1,12 @@
 import AppFooterComponent from "@/components/AppFooterComponent";
+import { colors } from "@/app/files/FormControls";
 import {
-  FormDateTimeField,
-  FormInput,
-  FormSelect,
-} from "@/app/files/FormControls";
-import { formScreenStyles as s } from "@/app/files/FormScreenStyles";
+  DateFieldRow,
+  SectionCard,
+  SectionLabel,
+  SelectFieldRow,
+  TextFieldRow,
+} from "@/app/files/FormControlsV2";
 import { showErrorAlert, showSuccessAlert } from "@/services/appAlert";
 import {
   LabelValueDto,
@@ -15,7 +17,7 @@ import {
 } from "@/services/translatedModulesService";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import { SafeAreaView, ScrollView, Text, View } from "react-native";
+import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 
 type ProcessTypeOption = {
   value: ProcessHeaderModel["processType"];
@@ -213,25 +215,21 @@ export default function AddMaintenanceScreen() {
   }
 
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={s.content}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={s.pageHeader}>
-          <Text style={s.eyebrow}>Maintenance</Text>
-          <Text style={s.pageTitle}>New Maintenance</Text>
-          <Text style={s.pageSubtitle}>Create a process header record</Text>
+        <View style={styles.header}>
+          <Text style={styles.title}>New Maintenance</Text>
+          <Text style={styles.subtitle}>Create a process header record</Text>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>General</Text>
-          </View>
-          <View style={s.card}>
-            <FormInput
+        <View style={styles.section}>
+          <SectionLabel>General</SectionLabel>
+          <SectionCard>
+            <TextFieldRow
               label="Name"
               required
               value={values.name}
@@ -242,7 +240,7 @@ export default function AddMaintenanceScreen() {
               error={errors.name}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Note"
               value={values.note}
               onChangeText={(text) =>
@@ -252,7 +250,7 @@ export default function AddMaintenanceScreen() {
               multiline
             />
 
-            <FormInput
+            <TextFieldRow
               label="Mileage"
               suffix="km"
               value={values.mileage}
@@ -264,17 +262,15 @@ export default function AddMaintenanceScreen() {
               }
               placeholder="0"
               keyboardType="number-pad"
+              last
             />
-          </View>
+          </SectionCard>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Dates (optional)</Text>
-          </View>
-          <View style={s.card}>
-            <FormDateTimeField
+        <View style={styles.section}>
+          <SectionLabel>Dates (optional)</SectionLabel>
+          <SectionCard>
+            <DateFieldRow
               label="Start date"
               mode="date"
               value={parseDateOrNull(values.startDate)}
@@ -282,23 +278,21 @@ export default function AddMaintenanceScreen() {
               placeholder="Seleccionar fecha"
             />
 
-            <FormDateTimeField
+            <DateFieldRow
               label="End date"
               mode="date"
               value={parseDateOrNull(values.endDate)}
               onChange={(date) => setDateForField("endDate", date)}
               placeholder="Seleccionar fecha"
+              last
             />
-          </View>
+          </SectionCard>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Relations</Text>
-          </View>
-          <View style={s.card}>
-            <FormSelect
+        <View style={styles.section}>
+          <SectionLabel>Relations</SectionLabel>
+          <SectionCard>
+            <SelectFieldRow
               label="Process type"
               required
               value={values.processType}
@@ -310,7 +304,7 @@ export default function AddMaintenanceScreen() {
               error={errors.processType}
             />
 
-            <FormSelect
+            <SelectFieldRow
               label="Vehicle"
               required
               value={values.vehicleId}
@@ -323,7 +317,7 @@ export default function AddMaintenanceScreen() {
               loading={catalogLoading && vehicleOptions.length === 0}
             />
 
-            <FormSelect
+            <SelectFieldRow
               label="Trade"
               required
               value={values.tradeId}
@@ -334,8 +328,9 @@ export default function AddMaintenanceScreen() {
               placeholder="Select trade"
               error={errors.tradeId}
               loading={catalogLoading && tradeOptions.length === 0}
+              last
             />
-          </View>
+          </SectionCard>
         </View>
       </ScrollView>
 
@@ -354,3 +349,32 @@ export default function AddMaintenanceScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: colors.inkMuted,
+  },
+  section: {
+    marginBottom: 24,
+  },
+});

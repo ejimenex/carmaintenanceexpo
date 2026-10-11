@@ -112,9 +112,24 @@ export default function ExpensesListScreen() {
             <Text style={s.itemMeta}>{dateLabel}</Text>
             {item.note ? <Text style={s.itemMeta}>{item.note}</Text> : null}
           </View>
-          <Pressable onPress={() => onDelete(item)} style={s.iconActionButton}>
-            <Ionicons name="trash-outline" size={18} color="#B91C1C" />
-          </Pressable>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Pressable
+              onPress={() => router.push(`/expenses/edit/${item.id}` as never)}
+              style={s.iconActionButton}
+              accessibilityRole="button"
+              accessibilityLabel="Editar gasto"
+            >
+              <Ionicons name="create-outline" size={18} color="#2563EB" />
+            </Pressable>
+            <Pressable
+              onPress={() => onDelete(item)}
+              style={s.iconActionButton}
+              accessibilityRole="button"
+              accessibilityLabel="Eliminar gasto"
+            >
+              <Ionicons name="trash-outline" size={18} color="#B91C1C" />
+            </Pressable>
+          </View>
         </View>
         <Text style={s.itemAmount}>${item.cost.toFixed(2)}</Text>
       </View>

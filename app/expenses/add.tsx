@@ -1,25 +1,28 @@
+import { colors } from "@/app/files/FormControls";
 import {
-    colors,
-    FormDateTimeField,
-    FormInput,
-    FormSelect,
-    SelectOption,
-} from "@/app/files/FormControls";
+  DateFieldRow,
+  SectionCard,
+  SectionLabel,
+  SelectFieldRow,
+  SelectRowOption,
+  TextFieldRow,
+} from "@/app/files/FormControlsV2";
 import AppFooterComponent from "@/components/AppFooterComponent";
-import { expensesStyles as s } from "@/components/expenses/expensesStyles";
 import { showErrorAlert, showSuccessAlert } from "@/services/appAlert";
 import { expenseService } from "@/services/expenseService";
 import { expenseTypeService } from "@/services/expenseTypeService";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
-    Modal,
-    Pressable,
-    SafeAreaView,
-    ScrollView,
-    Text,
-    TextInput,
-    View,
+  Modal,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 
 type ExpenseFormValues = {
@@ -32,7 +35,7 @@ type ExpenseFormValues = {
 export default function AddExpenseScreen() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [typeOptions, setTypeOptions] = useState<SelectOption[]>([]);
+  const [typeOptions, setTypeOptions] = useState<SelectRowOption[]>([]);
   const [loadingTypes, setLoadingTypes] = useState(false);
   const [isAddTypeOpen, setIsAddTypeOpen] = useState(false);
   const [newTypeLabel, setNewTypeLabel] = useState("");
@@ -148,7 +151,7 @@ export default function AddExpenseScreen() {
       }
 
       if (response.data) {
-        const newOption: SelectOption = {
+        const newOption: SelectRowOption = {
           label: response.data.name,
           value: response.data.id,
         };
@@ -204,25 +207,21 @@ export default function AddExpenseScreen() {
   };
 
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={s.formContent}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={s.pageHeaderText}>
-          <Text style={s.eyebrow}>Finanzas</Text>
-          <Text style={s.pageTitle}>Nuevo gasto</Text>
-          <Text style={s.pageSubtitle}>Registra un gasto operativo</Text>
+        <View style={styles.header}>
+          <Text style={styles.title}>Nuevo gasto</Text>
+          <Text style={styles.subtitle}>Registra un gasto operativo</Text>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Informacion principal</Text>
-          </View>
-          <View style={s.formCard}>
-            <FormDateTimeField
+        <View style={styles.section}>
+          <SectionLabel>Informacion principal</SectionLabel>
+          <SectionCard>
+            <DateFieldRow
               label="Fecha"
               required
               value={values.date}
@@ -230,33 +229,30 @@ export default function AddExpenseScreen() {
               error={errors.date}
             />
 
-            <View style={s.inlineRow}>
-              <View style={s.inlineGrow}>
-                <FormSelect
-                  label="Tipo de gasto"
-                  required
-                  value={values.expenseType}
-                  options={typeOptions}
-                  onChange={(expenseType) =>
-                    setValues((prev) => ({ ...prev, expenseType }))
-                  }
-                  placeholder="Selecciona un tipo"
-                  error={errors.expenseType}
-                  loading={loadingTypes}
-                  emptyText="No hay tipos de gasto disponibles"
-                />
-              </View>
-              <Pressable
-                style={s.addTypeButton}
-                onPress={() => setIsAddTypeOpen(true)}
-                accessibilityRole="button"
-                accessibilityLabel="Agregar tipo de gasto"
-              >
-                <Text style={s.addTypeButtonText}>+</Text>
-              </Pressable>
-            </View>
+            <SelectFieldRow
+              label="Tipo de gasto"
+              required
+              value={values.expenseType}
+              options={typeOptions}
+              onChange={(expenseType) =>
+                setValues((prev) => ({ ...prev, expenseType }))
+              }
+              placeholder="Selecciona un tipo"
+              error={errors.expenseType}
+              loading={loadingTypes}
+            />
 
-            <FormInput
+            <Pressable
+              style={styles.addTypeRow}
+              onPress={() => setIsAddTypeOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Agregar tipo de gasto"
+            >
+              <Ionicons name="add-circle-outline" size={18} color={colors.accent} />
+              <Text style={styles.addTypeRowText}>Agregar nuevo tipo de gasto</Text>
+            </Pressable>
+
+            <TextFieldRow
               label="Monto"
               required
               value={values.amount}
@@ -264,21 +260,22 @@ export default function AddExpenseScreen() {
                 setValues((prev) => ({ ...prev, amount }))
               }
               placeholder="0.00"
-              prefix="$"
+              suffix="$"
               keyboardType="decimal-pad"
               error={errors.amount}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Nota"
               value={values.note}
               onChangeText={(note) => setValues((prev) => ({ ...prev, note }))}
               placeholder="Detalle adicional"
               multiline
-              numberOfLines={4}
-              style={{ minHeight: 96, textAlignVertical: "top" }}
+              numberOfLines={3}
+              style={{ minHeight: 60, textAlignVertical: "top" }}
+              last
             />
-          </View>
+          </SectionCard>
         </View>
       </ScrollView>
 
@@ -295,45 +292,38 @@ export default function AddExpenseScreen() {
 
       <Modal visible={isAddTypeOpen} transparent animationType="fade">
         <Pressable
-          style={s.modalBackdrop}
+          style={styles.modalBackdrop}
           onPress={() => setIsAddTypeOpen(false)}
         >
           <Pressable
-            style={s.modalCard}
+            style={styles.modalCard}
             onPress={(event) => event.stopPropagation()}
           >
-            <Text style={s.modalTitle}>Nuevo tipo de gasto</Text>
+            <Text style={styles.modalTitle}>Nuevo tipo de gasto</Text>
             <TextInput
               value={newTypeLabel}
               onChangeText={setNewTypeLabel}
               placeholder="Ejemplo: Lavado"
               placeholderTextColor={colors.inkFaint}
-              style={{
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 12,
-                minHeight: 44,
-                paddingHorizontal: 12,
-                color: colors.ink,
-              }}
+              style={styles.modalInput}
               autoFocus
               autoCapitalize="words"
             />
-            <View style={s.modalActions}>
+            <View style={styles.modalActions}>
               <Pressable
-                style={s.modalActionSecondary}
+                style={styles.modalActionSecondary}
                 onPress={() => {
                   setIsAddTypeOpen(false);
                   setNewTypeLabel("");
                 }}
               >
-                <Text style={s.modalActionSecondaryText}>Cancelar</Text>
+                <Text style={styles.modalActionSecondaryText}>Cancelar</Text>
               </Pressable>
               <Pressable
-                style={s.modalActionPrimary}
+                style={styles.modalActionPrimary}
                 onPress={() => void addExpenseType()}
               >
-                <Text style={s.modalActionPrimaryText}>Agregar</Text>
+                <Text style={styles.modalActionPrimaryText}>Agregar</Text>
               </Pressable>
             </View>
           </Pressable>
@@ -342,3 +332,100 @@ export default function AddExpenseScreen() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: colors.inkMuted,
+  },
+  section: {
+    marginBottom: 24,
+  },
+  addTypeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#EEF1F0",
+  },
+  addTypeRowText: {
+    color: colors.accent,
+    fontSize: 13.5,
+    fontWeight: "700",
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(16, 32, 29, 0.45)",
+    justifyContent: "flex-end",
+  },
+  modalCard: {
+    backgroundColor: colors.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    paddingBottom: 32,
+    gap: 14,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: colors.ink,
+  },
+  modalInput: {
+    backgroundColor: colors.bg,
+    borderRadius: 14,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    color: colors.ink,
+    fontSize: 15,
+  },
+  modalActions: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  modalActionSecondary: {
+    flex: 1,
+    borderRadius: 14,
+    paddingVertical: 13,
+    alignItems: "center",
+    backgroundColor: colors.bg,
+  },
+  modalActionSecondaryText: {
+    color: colors.inkMuted,
+    fontWeight: "700",
+    fontSize: 14,
+  },
+  modalActionPrimary: {
+    flex: 1,
+    borderRadius: 14,
+    paddingVertical: 13,
+    alignItems: "center",
+    backgroundColor: colors.accent,
+  },
+  modalActionPrimaryText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+});

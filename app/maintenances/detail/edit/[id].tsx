@@ -1,29 +1,30 @@
+import { colors, FormCheckbox } from "@/app/files/FormControls";
 import {
-    FormCheckbox,
-    FormDateTimeField,
-    FormInput,
-    FormSelect,
-} from "@/app/files/FormControls";
-import { formScreenStyles as s } from "@/app/files/FormScreenStyles";
+  DateFieldRow,
+  SectionCard,
+  SectionLabel,
+  SelectFieldRow,
+  TextFieldRow,
+} from "@/app/files/FormControlsV2";
 import AppFooterComponent from "@/components/AppFooterComponent";
 import { showErrorAlert, showSuccessAlert } from "@/services/appAlert";
 import {
-    Catalog,
-    MaintenanceDetail,
-    translatedCatalogModuleService,
-    translatedMaintenanceDetailModuleService,
+  Catalog,
+  MaintenanceDetail,
+  translatedCatalogModuleService,
+  translatedMaintenanceDetailModuleService,
 } from "@/services/translatedModulesService";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import {
-    ActivityIndicator,
-    Modal,
-    Pressable,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Modal,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 type MaintenanceDetailForm = {
@@ -479,34 +480,30 @@ export default function EditMaintenanceDetailScreen() {
 
   if (initialLoading) {
     return (
-      <SafeAreaView style={s.centered}>
-        <ActivityIndicator size="large" />
+      <SafeAreaView style={styles.centered}>
+        <ActivityIndicator size="large" color={colors.accent} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={s.screen}>
+    <SafeAreaView style={styles.screen}>
       <ScrollView
-        contentContainerStyle={s.content}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={s.pageHeader}>
-          <Text style={s.eyebrow}>RETA detail</Text>
-          <Text style={s.pageTitle}>Edit Maintenance Detail</Text>
-          <Text style={s.pageSubtitle}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Edit Maintenance Detail</Text>
+          <Text style={styles.subtitle}>
             Modificar detalle de repuestos y talleres
           </Text>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>General</Text>
-          </View>
-          <View style={s.card}>
-            <FormInput
+        <View style={styles.section}>
+          <SectionLabel>General</SectionLabel>
+          <SectionCard>
+            <TextFieldRow
               label="Name"
               required
               value={values.name}
@@ -517,7 +514,7 @@ export default function EditMaintenanceDetailScreen() {
               error={errors.name}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Description"
               value={values.description}
               onChangeText={(text) =>
@@ -527,7 +524,7 @@ export default function EditMaintenanceDetailScreen() {
               multiline
             />
 
-            <FormInput
+            <TextFieldRow
               label="Diagnosis"
               required
               value={values.diagnosis}
@@ -539,7 +536,7 @@ export default function EditMaintenanceDetailScreen() {
               error={errors.diagnosis}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Technician"
               value={values.technician}
               onChangeText={(text) =>
@@ -548,7 +545,7 @@ export default function EditMaintenanceDetailScreen() {
               placeholder="Ej: Jose Martinez"
             />
 
-            <FormInput
+            <TextFieldRow
               label="Mano de obra"
               value={values.labourCost}
               onChangeText={(text) =>
@@ -559,17 +556,15 @@ export default function EditMaintenanceDetailScreen() {
               }
               keyboardType="decimal-pad"
               placeholder="0"
+              last
             />
-          </View>
+          </SectionCard>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Metrics</Text>
-          </View>
-          <View style={s.card}>
-            <FormInput
+        <View style={styles.section}>
+          <SectionLabel>Metrics</SectionLabel>
+          <SectionCard>
+            <TextFieldRow
               label="Mileage"
               value={values.mileage}
               onChangeText={(text) =>
@@ -583,7 +578,7 @@ export default function EditMaintenanceDetailScreen() {
               error={errors.mileage}
             />
 
-            <FormInput
+            <TextFieldRow
               label="Cost"
               required
               value={values.cost}
@@ -598,7 +593,7 @@ export default function EditMaintenanceDetailScreen() {
               error={errors.cost}
             />
 
-            <FormSelect
+            <SelectFieldRow
               label="Maintenance type"
               value={values.maintenanceTypeId}
               options={maintenanceTypeOptions}
@@ -609,7 +604,7 @@ export default function EditMaintenanceDetailScreen() {
               loading={catalogLoading && maintenanceTypeOptions.length === 0}
             />
 
-            <FormDateTimeField
+            <DateFieldRow
               label="Next maintenance date"
               mode="date"
               value={parseDateOrNull(values.nextMaintenanceDate)}
@@ -620,16 +615,14 @@ export default function EditMaintenanceDetailScreen() {
                 }))
               }
               placeholder="Seleccionar fecha"
+              last
             />
-          </View>
+          </SectionCard>
         </View>
 
-        <View style={s.section}>
-          <View style={s.sectionHeaderRow}>
-            <View style={s.sectionAccentBar} />
-            <Text style={s.sectionLabel}>Details</Text>
-          </View>
-          <View style={s.card}>
+        <View style={styles.section}>
+          <SectionLabel>Details</SectionLabel>
+          <View style={styles.detailsCard}>
             <View style={styles.tabsRow}>
               <Pressable
                 style={[
@@ -824,8 +817,8 @@ export default function EditMaintenanceDetailScreen() {
               style={styles.modalList}
               keyboardShouldPersistTaps="handled"
             >
-              <View style={styles.partFormWrap}>
-                <FormInput
+              <View style={styles.partFormCard}>
+                <TextFieldRow
                   label="Name"
                   value={partDraft.name}
                   onChangeText={(text) =>
@@ -834,7 +827,7 @@ export default function EditMaintenanceDetailScreen() {
                   placeholder="Nombre de la parte"
                 />
 
-                <FormInput
+                <TextFieldRow
                   label="Quantity"
                   value={partDraft.quantity}
                   onChangeText={(text) =>
@@ -847,7 +840,7 @@ export default function EditMaintenanceDetailScreen() {
                   placeholder="0"
                 />
 
-                <FormSelect
+                <SelectFieldRow
                   label="Unit of measure"
                   value={partDraft.unitOfMeasure}
                   options={unitOfMeasureOptions}
@@ -858,7 +851,7 @@ export default function EditMaintenanceDetailScreen() {
                   loading={catalogLoading && unitOfMeasureOptions.length === 0}
                 />
 
-                <FormInput
+                <TextFieldRow
                   label="Cost"
                   value={partDraft.cost}
                   onChangeText={(text) =>
@@ -869,12 +862,13 @@ export default function EditMaintenanceDetailScreen() {
                   }
                   keyboardType="decimal-pad"
                   placeholder="0"
+                  last
                 />
-
-                {partDraftError ? (
-                  <Text style={styles.partFormError}>{partDraftError}</Text>
-                ) : null}
               </View>
+
+              {partDraftError ? (
+                <Text style={styles.partFormError}>{partDraftError}</Text>
+              ) : null}
             </ScrollView>
 
             <View style={styles.modalActions}>
@@ -899,39 +893,78 @@ export default function EditMaintenanceDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  centered: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bg,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: colors.ink,
+    letterSpacing: -0.4,
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 13.5,
+    color: colors.inkMuted,
+  },
+  section: {
+    marginBottom: 24,
+  },
+  detailsCard: {
+    backgroundColor: colors.card,
+    borderRadius: 22,
+    padding: 16,
+    gap: 14,
+    shadowColor: "#0B1F1B",
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
+  },
   openModalButton: {
-    borderWidth: 1,
-    borderColor: "#BFE3DB",
-    backgroundColor: "#E4F2EF",
-    borderRadius: 12,
+    backgroundColor: colors.accentSoft,
+    borderRadius: 14,
     paddingVertical: 12,
     alignItems: "center",
   },
   openModalButtonText: {
-    color: "#0E7C6B",
+    color: colors.accent,
     fontWeight: "700",
     fontSize: 14,
   },
   emptyText: {
-    color: "#93A19D",
+    color: colors.inkFaint,
     fontSize: 13,
   },
   selectedList: {
     gap: 8,
   },
   selectedItem: {
-    borderWidth: 1,
-    borderColor: "#E6EBEA",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#F5F7F7",
+    backgroundColor: colors.bg,
   },
   selectedItemText: {
-    color: "#10201D",
+    color: colors.ink,
     fontSize: 14,
     fontWeight: "600",
     flex: 1,
@@ -942,70 +975,74 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   partMetaText: {
-    color: "#5B6B67",
+    color: colors.inkMuted,
     fontSize: 12,
     marginTop: 2,
   },
   removeText: {
-    color: "#B3261E",
+    color: colors.danger,
     fontSize: 12,
     fontWeight: "700",
   },
   tabsRow: {
     flexDirection: "row",
     gap: 8,
+    backgroundColor: colors.bg,
+    borderRadius: 14,
+    padding: 4,
   },
   tabButton: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
+    borderRadius: 11,
     paddingVertical: 10,
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
   },
   tabButtonActive: {
-    borderColor: "#0E7C6B",
-    backgroundColor: "#E4F2EF",
+    backgroundColor: colors.card,
+    shadowColor: "#0B1F1B",
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
   tabButtonText: {
-    color: "#475569",
+    color: colors.inkMuted,
     fontSize: 13,
     fontWeight: "700",
   },
   tabButtonTextActive: {
-    color: "#0E7C6B",
+    color: colors.accent,
   },
   totalWrap: {
     borderTopWidth: 1,
-    borderTopColor: "#E6EBEA",
+    borderTopColor: "#EEF1F0",
     paddingTop: 10,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   totalLabel: {
-    color: "#5B6B67",
+    color: colors.inkMuted,
     fontSize: 13,
     fontWeight: "700",
   },
   totalValue: {
-    color: "#10201D",
+    color: colors.ink,
     fontSize: 16,
     fontWeight: "800",
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.35)",
+    backgroundColor: "rgba(16, 32, 29, 0.45)",
     justifyContent: "flex-end",
   },
   modalDismissArea: {
     flex: 1,
   },
   modalCard: {
-    backgroundColor: "#FFFFFF",
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
+    backgroundColor: colors.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     padding: 16,
     paddingBottom: 20,
     maxHeight: "70%",
@@ -1014,18 +1051,21 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 16,
     fontWeight: "800",
-    color: "#10201D",
+    color: colors.ink,
   },
   modalList: {
     maxHeight: 380,
   },
-  partFormWrap: {
-    gap: 12,
+  partFormCard: {
+    backgroundColor: colors.bg,
+    borderRadius: 18,
+    overflow: "hidden",
   },
   partFormError: {
-    color: "#B3261E",
+    color: colors.danger,
     fontSize: 12,
     fontWeight: "700",
+    marginTop: 8,
   },
   modalActions: {
     flexDirection: "row",
@@ -1033,20 +1073,18 @@ const styles = StyleSheet.create({
   },
   modalButton: {
     flex: 1,
-    borderRadius: 10,
+    borderRadius: 14,
     paddingVertical: 12,
     alignItems: "center",
   },
   modalCancelButton: {
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.bg,
   },
   modalApplyButton: {
-    backgroundColor: "#0E7C6B",
+    backgroundColor: colors.accent,
   },
   modalCancelText: {
-    color: "#475569",
+    color: colors.inkMuted,
     fontWeight: "700",
     fontSize: 14,
   },
