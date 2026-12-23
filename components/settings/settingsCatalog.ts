@@ -8,12 +8,10 @@ export type SettingsSectionId =
 export type SettingFeatureId =
   | "logout"
   | "update-profile"
-  | "change-password"
   | "delete-account"
   | "activity-history"
   | "location-permissions"
   | "notification-settings"
-  | "two-factor-auth"
   | "consent-management"
   | "export-data"
   | "privacy-policy"
@@ -44,14 +42,9 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
         description: "Edita tu información principal y datos de cuenta.",
       },
       {
-        id: "change-password",
-        title: "Cambiar Contraseña",
-        description: "Actualiza tu contraseña para mantener tu cuenta segura.",
-      },
-      {
         id: "delete-account",
         title: "Eliminar Cuenta",
-        description: "Desactiva o elimina tu cuenta de forma permanente.",
+        description: "Elimina tu cuenta y todos tus datos de forma permanente.",
       },
       {
         id: "logout",
@@ -84,11 +77,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
         id: "notification-settings",
         title: "Configuración de Notificaciones",
         description: "Gestiona idioma, región, moneda y avisos de mantenimiento.",
-      },
-      {
-        id: "two-factor-auth",
-        title: "Autenticación de Dos Factores",
-        description: "Agrega una capa extra de seguridad a tu cuenta.",
       },
     ],
   },

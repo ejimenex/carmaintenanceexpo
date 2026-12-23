@@ -1,5 +1,6 @@
 import { UserPreferencesForm } from "@/components/profile/UserPreferencesForm";
 import { getSettingsFeature } from "@/components/settings/settingsCatalog";
+import { PRIVACY_POLICY_URL } from "@/config/auth";
 import { useI18n } from "@/contexts/I18nContext";
 import {
   apiService,
@@ -22,46 +23,18 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   Pressable,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
 } from "react-native";
 
 function isFormValid(values: UserPreference) {
   return Boolean(values.languageId && values.countryId && values.currencyId);
-}
-
-function hasSpecialCharacter(value: string) {
-  return /[^A-Za-z0-9]/.test(value);
-}
-
-function validateNewPasswordRules(
-  oldPassword: string,
-  newPassword: string,
-  confirmPassword: string,
-) {
-  const minLength = newPassword.length >= 8;
-  const specialChar = hasSpecialCharacter(newPassword);
-  const matches = confirmPassword.length > 0 && newPassword === confirmPassword;
-  const differentFromOld = Boolean(oldPassword) && oldPassword !== newPassword;
-
-  return {
-    minLength,
-    specialChar,
-    matches,
-    differentFromOld,
-    canSubmit:
-      Boolean(oldPassword && newPassword && confirmPassword) &&
-      minLength &&
-      specialChar &&
-      matches &&
-      differentFromOld,
-  };
 }
 
 export default function SettingsFeatureScreen() {
@@ -71,7 +44,8 @@ export default function SettingsFeatureScreen() {
   const featureId = feature ?? "";
   const currentFeature = getSettingsFeature(featureId);
   const isNotificationSettings = featureId === "notification-settings";
-  const isChangePassword = featureId === "change-password";
+  const isDeleteAccount = featureId === "delete-account";
+  const isPrivacyPolicy = featureId === "privacy-policy";
   const isActivityHistory = featureId === "activity-history";
   const isLogout = featureId === "logout";
 
@@ -85,10 +59,7 @@ export default function SettingsFeatureScreen() {
   const [currencyOptions, setCurrencyOptions] = useState<SelectOption[]>([]);
   const themeColors = themeService.getAvailableColors();
   const [enabled, setEnabled] = useState(false);
-  const [oldPassword, setOldPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [changingPassword, setChangingPassword] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyLoadingMore, setHistoryLoadingMore] = useState(false);
   const [historyPage, setHistoryPage] = useState(1);
@@ -97,12 +68,6 @@ export default function SettingsFeatureScreen() {
   const [historyItems, setHistoryItems] = useState<
     Array<{ id: string; title: string; subtitle: string; date: string }>
   >([]);
-
-  const passwordRules = validateNewPasswordRules(
-    oldPassword,
-    newPassword,
-    confirmPassword,
-  );
 
   const loadPreferenceDependencies = useCallback(async () => {
     if (!isNotificationSettings) {
@@ -242,72 +207,29 @@ export default function SettingsFeatureScreen() {
     }
   };
 
-  const handleChangePassword = async () => {
-    if (!oldPassword || !newPassword || !confirmPassword) {
-      showErrorAlert(t("common.error"), t("settings.changePassword.required"));
+  const handleDeleteAccount = async () => {
+    const confirmed = await showConfirmAlert(
+      t("settings.deleteAccount.confirmTitle"),
+      t("settings.deleteAccount.confirmMessage"),
+      {
+        confirmText: t("settings.deleteAccount.confirm"),
+        cancelText: t("common.cancel"),
+      },
+    );
+
+    if (!confirmed) {
       return;
     }
 
-    if (!passwordRules.minLength) {
-      showErrorAlert(t("common.error"), t("settings.changePassword.minLength"));
-      return;
-    }
-
-    if (!passwordRules.specialChar) {
-      showErrorAlert(
-        t("common.error"),
-        t("settings.changePassword.specialCharacter"),
-      );
-      return;
-    }
-
-    if (!passwordRules.matches) {
-      showErrorAlert(t("common.error"), t("settings.changePassword.mismatch"));
-      return;
-    }
-
-    if (!passwordRules.differentFromOld) {
-      showErrorAlert(
-        t("common.error"),
-        t("settings.changePassword.mustBeDifferent"),
-      );
-      return;
-    }
-
-    setChangingPassword(true);
+    setDeleting(true);
     try {
-      const response = await apiService.patch("/User/ChangePassword", {
-        oldPassword,
-        newPassword,
-      });
-
-      if (response.success) {
-        setOldPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-        showSuccessAlert(
-          t("common.success"),
-          t("settings.changePassword.changed"),
-        );
-      } else {
-        const hasPasswordPolicyError =
-          Array.isArray(response.errors) &&
-          response.errors.includes("PasswordPolicy");
-
-        showErrorAlert(
-          t("common.error"),
-          hasPasswordPolicyError
-            ? t("settings.changePassword.passwordPolicy")
-            : response.message || t("settings.changePassword.changeError"),
-        );
-      }
+      await apiService.deleteAccount();
+      showSuccessAlert(t("common.success"), t("settings.deleteAccount.success"));
+      router.replace("/login" as never);
     } catch {
-      showErrorAlert(
-        t("common.error"),
-        t("settings.changePassword.changeError"),
-      );
+      showErrorAlert(t("common.error"), t("settings.deleteAccount.error"));
     } finally {
-      setChangingPassword(false);
+      setDeleting(false);
     }
   };
 
@@ -385,10 +307,7 @@ export default function SettingsFeatureScreen() {
     );
   }
 
-  if (isChangePassword) {
-    const showNewPasswordValidation = newPassword.length > 0;
-    const showConfirmValidation = confirmPassword.length > 0;
-
+  if (isDeleteAccount) {
     return (
       <SafeAreaView style={styles.screen}>
         <ScrollView contentContainerStyle={styles.container}>
@@ -396,115 +315,50 @@ export default function SettingsFeatureScreen() {
           <Text style={styles.subtitle}>{currentFeature.description}</Text>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>
-              {t("settings.changePassword.title")}
+            <Text style={styles.note}>
+              {t("settings.deleteAccount.warning")}
             </Text>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>
-                {t("settings.changePassword.currentPassword")}
-              </Text>
-              <TextInput
-                style={styles.input}
-                value={oldPassword}
-                secureTextEntry
-                onChangeText={setOldPassword}
-                placeholder={t(
-                  "settings.changePassword.currentPasswordPlaceholder",
-                )}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>
-                {t("settings.changePassword.newPassword")}
-              </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  showNewPasswordValidation &&
-                    !passwordRules.minLength &&
-                    styles.inputInvalid,
-                ]}
-                value={newPassword}
-                secureTextEntry
-                onChangeText={setNewPassword}
-                placeholder={t(
-                  "settings.changePassword.newPasswordPlaceholder",
-                )}
-              />
-            </View>
-
-            <View style={styles.validationList}>
-              <Text
-                style={[
-                  styles.validationItem,
-                  passwordRules.minLength && styles.validationItemValid,
-                ]}
-              >
-                {passwordRules.minLength ? "✓" : "•"}{" "}
-                {t("settings.changePassword.ruleMinLength")}
-              </Text>
-              <Text
-                style={[
-                  styles.validationItem,
-                  passwordRules.specialChar && styles.validationItemValid,
-                ]}
-              >
-                {passwordRules.specialChar ? "✓" : "•"}{" "}
-                {t("settings.changePassword.ruleSpecialCharacter")}
-              </Text>
-              <Text
-                style={[
-                  styles.validationItem,
-                  passwordRules.differentFromOld && styles.validationItemValid,
-                ]}
-              >
-                {passwordRules.differentFromOld ? "✓" : "•"}{" "}
-                {t("settings.changePassword.ruleDifferentFromOld")}
-              </Text>
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>
-                {t("settings.changePassword.confirmPassword")}
-              </Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  showConfirmValidation &&
-                    !passwordRules.matches &&
-                    styles.inputInvalid,
-                ]}
-                value={confirmPassword}
-                secureTextEntry
-                onChangeText={setConfirmPassword}
-                placeholder={t(
-                  "settings.changePassword.confirmPasswordPlaceholder",
-                )}
-              />
-              {showConfirmValidation && !passwordRules.matches ? (
-                <Text style={styles.validationErrorText}>
-                  {t("settings.changePassword.mismatch")}
-                </Text>
-              ) : null}
-            </View>
-
             <Pressable
-              style={[
-                styles.primaryButton,
-                (!passwordRules.canSubmit || changingPassword) &&
-                  styles.primaryButtonDisabled,
-              ]}
-              onPress={() => void handleChangePassword()}
-              disabled={!passwordRules.canSubmit || changingPassword}
+              style={styles.dangerButton}
+              accessibilityRole="button"
+              onPress={() => void handleDeleteAccount()}
+              disabled={deleting}
             >
-              <Text style={styles.primaryButtonText}>
-                {changingPassword
+              <Text style={styles.dangerButtonText}>
+                {deleting
                   ? t("common.loading")
-                  : t("settings.changePassword.submit")}
+                  : t("settings.deleteAccount.action")}
               </Text>
             </Pressable>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (isPrivacyPolicy) {
+    return (
+      <SafeAreaView style={styles.screen}>
+        <ScrollView contentContainerStyle={styles.container}>
+          <Text style={styles.title}>{currentFeature.title}</Text>
+          <Text style={styles.subtitle}>{currentFeature.description}</Text>
+
+          <View style={styles.card}>
+            {PRIVACY_POLICY_URL ? (
+              <Pressable
+                style={styles.primaryButton}
+                accessibilityRole="link"
+                onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+              >
+                <Text style={styles.primaryButtonText}>
+                  {t("settings.privacyPolicy.action")}
+                </Text>
+              </Pressable>
+            ) : (
+              <Text style={styles.note}>
+                {t("settings.privacyPolicy.unavailable")}
+              </Text>
+            )}
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -672,52 +526,11 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     color: "#64748B",
   },
-  inputGroup: {
-    gap: 6,
-  },
-  inputLabel: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#334155",
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: "#0F172A",
-    backgroundColor: "#FFFFFF",
-  },
-  inputInvalid: {
-    borderColor: "#DC2626",
-  },
-  validationList: {
-    gap: 4,
-    marginTop: -2,
-    marginBottom: 2,
-  },
-  validationItem: {
-    fontSize: 12,
-    color: "#64748B",
-  },
-  validationItemValid: {
-    color: "#15803D",
-    fontWeight: "600",
-  },
-  validationErrorText: {
-    fontSize: 12,
-    color: "#DC2626",
-  },
   primaryButton: {
     backgroundColor: "#2563EB",
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: "center",
-  },
-  primaryButtonDisabled: {
-    backgroundColor: "#94A3B8",
   },
   primaryButtonText: {
     color: "#FFFFFF",

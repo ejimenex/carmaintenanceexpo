@@ -4,13 +4,17 @@ import {
     ThemeProvider,
 } from "@react-navigation/native";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import "react-native-reanimated";
 
 import { AppAlertsHost } from "@/components/AppAlertsHost";
 import { AppThemeProvider, useAppTheme } from "@/contexts/AppThemeContext";
 import { I18nProvider } from "@/contexts/I18nContext";
+import { translateAppText } from "@/i18n/runtime";
+import { apiService } from "@/services/apiFetch";
+import { showInfoAlert } from "@/services/appAlert";
 import HeaderBrand from "../components/HeaderBrand";
 
 export default function RootLayout() {
@@ -34,6 +38,15 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { resolvedColorScheme } = useAppTheme();
+  const router = useRouter();
+
+  useEffect(() => {
+    apiService.setSessionExpiredHandler(() => {
+      router.replace("/login");
+      showInfoAlert("CarClinic", translateAppText("SessionExpired"));
+    });
+    return () => apiService.setSessionExpiredHandler(null);
+  }, [router]);
 
   return (
     <ThemeProvider

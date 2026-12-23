@@ -35,8 +35,8 @@ export default function VehiclesListScreen() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  const subtitle = useMemo(
-    () => `${totalCount || list.length} registered`,
+  const count = useMemo(
+    () => totalCount || list.length,
     [list.length, totalCount],
   );
 
@@ -127,11 +127,25 @@ export default function VehiclesListScreen() {
           )}
         </View>
 
-        <View style={{ flex: 1 }}>
-          <Text style={s.listTitle}>{item.name}</Text>
-          <Text style={s.listMeta}>{item.plateNumber}</Text>
-          <Text style={s.listMeta}>{item.brand || "-"}</Text>
-          <Text style={s.listMeta}>{item.vehicleType || "-"}</Text>
+        <View style={localStyles.info}>
+          <Text style={s.listTitle} numberOfLines={1}>
+            {item.name}
+          </Text>
+          <View style={localStyles.plateChip}>
+            <Text style={localStyles.plateText}>{item.plateNumber}</Text>
+          </View>
+          <Text style={localStyles.metaLine} numberOfLines={1}>
+            {[item.brand, item.vehicleType].filter(Boolean).join(" · ") || "-"}
+          </Text>
+        </View>
+
+        <View
+          style={localStyles.mileageBadge}
+          accessibilityLabel={`${t("vehicles.mileage")}: ${formatMileage(item.mileage)} ${mileageUnit(item.unitType)}`}
+        >
+          <Ionicons name="speedometer-outline" size={14} color="#C2410C" />
+          <Text style={localStyles.mileageValue}>{formatMileage(item.mileage)}</Text>
+          <Text style={localStyles.mileageUnit}>{mileageUnit(item.unitType)}</Text>
         </View>
       </Pressable>
 
@@ -191,13 +205,26 @@ export default function VehiclesListScreen() {
 
   const listHeader = (
     <>
-      <View style={s.pageHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.pageTitle}>{t("vehicles.title")}</Text>
-          <Text style={s.pageSubtitle}>{subtitle}</Text>
+      <View style={localStyles.header}>
+        <View style={localStyles.headerTitleRow}>
+          <Text style={localStyles.headerTitle}>{t("vehicles.title")}</Text>
+          <View style={localStyles.countPill}>
+            <Text style={localStyles.countText}>{count}</Text>
+          </View>
         </View>
-        <Pressable onPress={() => router.push("/vehicles/add" as never)}>
-          <Text style={s.textAction}>{t("vehicles.newAction")}</Text>
+        <Pressable
+          style={({ pressed }) => [
+            localStyles.newButton,
+            pressed && localStyles.newButtonPressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={t("vehicles.newTitle")}
+          onPress={() => router.push("/vehicles/add" as never)}
+        >
+          <Ionicons name="add" size={16} color="#FFFFFF" />
+          <Text style={localStyles.newButtonText}>
+            {t("vehicles.newAction").replace("+", "").trim()}
+          </Text>
         </Pressable>
       </View>
 
@@ -258,7 +285,113 @@ export default function VehiclesListScreen() {
   );
 }
 
+const formatMileage = (value?: number | null): string =>
+  value === undefined || value === null || !Number.isFinite(value)
+    ? "—"
+    : Math.round(value).toLocaleString();
+
+const mileageUnit = (unitType?: string): string => {
+  const unit = (unitType ?? "").toLowerCase();
+  return unit.startsWith("mi") || unit.includes("mile") ? "mi" : "km";
+};
+
 const localStyles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 10,
+  },
+  headerTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexShrink: 1,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#111827",
+    letterSpacing: -0.3,
+  },
+  countPill: {
+    minWidth: 24,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    backgroundColor: "#F1F5F4",
+    alignItems: "center",
+  },
+  countText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#4B5563",
+  },
+  newButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: "#2563EB",
+  },
+  newButtonPressed: {
+    opacity: 0.85,
+  },
+  newButtonText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#FFFFFF",
+  },
+  info: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  plateChip: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+    backgroundColor: "#F9FAFB",
+  },
+  plateText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#374151",
+    letterSpacing: 0.8,
+  },
+  metaLine: {
+    fontSize: 13,
+    color: "#6B7280",
+  },
+  mileageBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: "#FFF7ED",
+    borderWidth: 1,
+    borderColor: "#FED7AA",
+  },
+  mileageValue: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#9A3412",
+    fontVariant: ["tabular-nums"],
+  },
+  mileageUnit: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#C2410C",
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",

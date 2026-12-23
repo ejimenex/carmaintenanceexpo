@@ -14,7 +14,10 @@ npm run lint                # eslint (expo lint, config plana en eslint.config.j
 npm run reset-project        # mueve el código inicial a app-example y deja app/ en blanco (script de scaffolding de Expo, no usar en este proyecto ya desarrollado)
 ```
 
-No hay suite de tests configurada (sin Jest ni ningún otro runner en `package.json`).
+npm test ejecuta Jest (`__tests__/`).
+
+### Login
+Solo Google (`services/googleAuth.ts`). No funciona en Expo Go ni en web: hace falta un development build. El Web client ID va en `config/auth.ts` y debe coincidir con `GoogleAuth:ClientIds` de la API.
 
 ## Stack
 
@@ -35,7 +38,7 @@ El Stack raíz se declara explícitamente en `app/_layout.tsx`: cada grupo de ru
 `AppAlertsHost` + `services/appAlert.ts` exponen `showInfoAlert`/`showSuccessAlert`/`showErrorAlert`/`showConfirmAlert` invocables desde cualquier parte (incluidos los servicios, fuera de componentes) sin necesidad de prop drilling; internamente registran handlers vía `registerAppAlertHost`.
 
 ### Capa de servicios / API (`services/`)
-- `apiFetch.ts`: clase `ApiService` (singleton `apiService`) que envuelve `fetch`. Gestiona token JWT en AsyncStorage (con fallback a claves legacy `token`/`currentUser` para compatibilidad hacia atrás), decodifica el JWT a mano para chequear expiración (sin librería), aplica timeout con `AbortController` (`ENV.API_TIMEOUT`), y normaliza toda respuesta al formato estándar `ApiResponse<T>` (`{ data, message, success, errors, page, limit, totalCount, totalPages }`, documentado en `services/API_RESPONSE_FORMAT.md`). Todos los mensajes de error/éxito pasan por `i18n/runtime.ts` (`translateAppText`/`translateApiErrors`) antes de llegar a la UI.
+- `apiFetch.ts`: clase `ApiService` (singleton `apiService`) que envuelve `fetch`. Los tokens (acceso + refresh) se guardan con `services/sessionStorage.ts` (Keychain/Keystore vía `expo-secure-store`); el token de acceso se renueva solo, con una única renovación compartida entre peticiones simultáneas, aplica timeout con `AbortController` (`ENV.API_TIMEOUT`), y normaliza toda respuesta al formato estándar `ApiResponse<T>` (`{ data, message, success, errors, page, limit, totalCount, totalPages }`, documentado en `services/API_RESPONSE_FORMAT.md`). Todos los mensajes de error/éxito pasan por `i18n/runtime.ts` (`translateAppText`/`translateApiErrors`) antes de llegar a la UI.
 - `endpoints.ts`: mapa centralizado `API_ENDPOINTS` + helpers `buildEndpoint`/`buildQueryString`. Ojo: algunos grupos (`MAINTENANCE`, `EQUIPMENT`, `WORK_ORDERS`, `REPORTS`) no coinciden con lo que los servicios reales usan (p. ej. workshops llama a `/trade`, no a `/work-orders`) — verificar el endpoint real en el servicio antes de asumir por el nombre del grupo.
 - `genericModuleService.ts`: clase base genérica `GenericModuleService<TGet, TCreate, TUpdate>` (`listPaged`, `list`, `getById`, `create`, `update`, `remove`...) que instancian los servicios por feature (`vehicleService`, `workshopService`, `expenseService`, `maintenanceService`, etc.) contra un path base. Un recurso CRUD nuevo debería extender/instanciar esta clase en vez de escribir `fetch` a mano.
 - `types.ts` y `translatedModulesService.ts` concentran los tipos de dominio/DTOs compartidos entre pantallas y servicios.

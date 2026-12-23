@@ -158,6 +158,7 @@ export default function ExpensesListScreen() {
           data={list}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
+          style={s.list}
           contentContainerStyle={s.listContent}
           ItemSeparatorComponent={() => <View style={s.separator} />}
           ListEmptyComponent={

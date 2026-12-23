@@ -20,11 +20,7 @@ export {
 export type {
     ApiError,
     ApiResponse,
-    ForgotPasswordRequest,
-    LoginRequest,
-    LoginResponse,
-    RegisterRequest,
-    ResetPasswordRequest
+    LoginDataResponse
 } from "./apiFetch";
 
 export type {

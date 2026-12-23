@@ -46,6 +46,10 @@ export const expensesStyles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 15,
   },
+  list: {
+    flex: 1,
+    minHeight: 0,
+  },
   listContent: {
     paddingHorizontal: 20,
     paddingBottom: 20,

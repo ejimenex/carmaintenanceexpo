@@ -2,6 +2,15 @@ export type LanguageCode = "es" | "en";
 
 export const translations = {
   es: {
+    login: {
+      subtitle: "Mantenimientos y gastos de tu vehiculo en un solo lugar",
+      google: "Continuar con Google",
+      loading: "Entrando...",
+      legal: "Al continuar aceptas:",
+      terms: "Terminos de uso",
+      privacy: "Politica de privacidad",
+      error: "No se pudo iniciar sesion. Intenta de nuevo.",
+    },
     common: {
       save: "Guardar",
       cancel: "Cancelar",
@@ -97,27 +106,19 @@ export const translations = {
         saved: "Configuracion de notificaciones actualizada.",
         loadError: "No se pudo cargar la configuracion de notificaciones.",
       },
-      changePassword: {
-        title: "Actualiza tu contrasena",
-        currentPassword: "Contrasena actual",
-        currentPasswordPlaceholder: "Ingresa tu contrasena actual",
-        newPassword: "Nueva contrasena",
-        newPasswordPlaceholder: "Ingresa la nueva contrasena",
-        confirmPassword: "Confirmar contrasena",
-        confirmPasswordPlaceholder: "Confirma la nueva contrasena",
-        submit: "Cambiar contrasena",
-        required: "Completa todos los campos.",
-        mismatch: "La nueva contrasena y la confirmacion no coinciden.",
-        minLength: "La nueva contrasena debe tener al menos 8 caracteres.",
-        specialCharacter:
-          "La nueva contrasena debe incluir al menos un caracter especial.",
-        mustBeDifferent: "La nueva contrasena debe ser diferente a la actual.",
-        ruleMinLength: "Minimo 8 caracteres",
-        ruleSpecialCharacter: "Al menos 1 caracter especial",
-        ruleDifferentFromOld: "Debe ser diferente a la contrasena actual",
-        passwordPolicy: "La contrasena no cumple la politica de seguridad.",
-        changed: "Contrasena actualizada correctamente.",
-        changeError: "No se pudo cambiar la contrasena.",
+      deleteAccount: {
+        warning:
+          "Se borraran para siempre tu cuenta, vehiculos, mantenimientos, gastos, talleres y fotos. No se pueden recuperar.",
+        action: "Eliminar mi cuenta",
+        confirmTitle: "Eliminar cuenta",
+        confirmMessage: "Esto no se puede deshacer. Deseas eliminar tu cuenta y todos tus datos?",
+        confirm: "Eliminar",
+        success: "Tu cuenta y tus datos fueron eliminados.",
+        error: "No se pudo eliminar la cuenta. Tus datos siguen intactos.",
+      },
+      privacyPolicy: {
+        action: "Abrir politica de privacidad",
+        unavailable: "La politica de privacidad estara disponible pronto.",
       },
       history: {
         empty: "No hay actividad para mostrar.",
@@ -149,6 +150,15 @@ export const translations = {
     },
   },
   en: {
+    login: {
+      subtitle: "Your vehicle's maintenance and expenses in one place",
+      google: "Continue with Google",
+      loading: "Signing in...",
+      legal: "By continuing you accept the:",
+      terms: "Terms of use",
+      privacy: "Privacy policy",
+      error: "Could not sign in. Please try again.",
+    },
     common: {
       save: "Save",
       cancel: "Cancel",
@@ -244,28 +254,19 @@ export const translations = {
         saved: "Notification settings updated.",
         loadError: "Notification settings could not be loaded.",
       },
-      changePassword: {
-        title: "Update your password",
-        currentPassword: "Current password",
-        currentPasswordPlaceholder: "Enter your current password",
-        newPassword: "New password",
-        newPasswordPlaceholder: "Enter your new password",
-        confirmPassword: "Confirm password",
-        confirmPasswordPlaceholder: "Confirm your new password",
-        submit: "Change password",
-        required: "Please fill all fields.",
-        mismatch: "New password and confirmation do not match.",
-        minLength: "The new password must be at least 8 characters long.",
-        specialCharacter:
-          "The new password must include at least one special character.",
-        mustBeDifferent:
-          "The new password must be different from the current password.",
-        ruleMinLength: "Minimum 8 characters",
-        ruleSpecialCharacter: "At least 1 special character",
-        ruleDifferentFromOld: "Must be different from current password",
-        passwordPolicy: "Password does not meet the security policy.",
-        changed: "Password updated successfully.",
-        changeError: "Password could not be changed.",
+      deleteAccount: {
+        warning:
+          "Your account, vehicles, maintenance records, expenses, workshops and photos will be deleted forever. They cannot be recovered.",
+        action: "Delete my account",
+        confirmTitle: "Delete account",
+        confirmMessage: "This cannot be undone. Delete your account and all your data?",
+        confirm: "Delete",
+        success: "Your account and data were deleted.",
+        error: "Could not delete the account. Your data is still there.",
+      },
+      privacyPolicy: {
+        action: "Open privacy policy",
+        unavailable: "The privacy policy will be available soon.",
       },
       history: {
         empty: "No activity to display.",

@@ -131,13 +131,19 @@ export default function HeaderBrand() {
   return (
     <View style={styles.wrapper}>
       <View style={styles.container}>
-        <Image source={require("../assets/images/carclinic.png")} style={styles.logo} />
-        <Text style={styles.user} numberOfLines={1}>
-          {displayName}
-        </Text>
-        <Text style={styles.userMeta} numberOfLines={1}>
-          {sessionInfo}
-        </Text>
+        <Image
+          source={require("../assets/images/carclinic.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+        <View style={styles.textBlock}>
+          <Text style={styles.user} numberOfLines={1}>
+            {displayName}
+          </Text>
+          <Text style={styles.userMeta} numberOfLines={1}>
+            {sessionInfo}
+          </Text>
+        </View>
       </View>
 
       {unreadCount > 0 ? (
@@ -156,17 +162,25 @@ export default function HeaderBrand() {
 }
 
 const styles = StyleSheet.create({
+  // Debe caber dentro de la altura estándar del header (~56-64px); si crece,
+  // en web empuja la pantalla hacia abajo y corta el footer.
   wrapper: {
-    minWidth: 250,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 12,
+    gap: 10,
+    maxHeight: 48,
+    flexShrink: 1,
   },
   container: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 2,
+    gap: 8,
+    flexShrink: 1,
+  },
+  textBlock: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   notificationButton: {
     position: "relative",
@@ -198,23 +212,22 @@ const styles = StyleSheet.create({
     lineHeight: 13,
   },
   logo: {
-    width: 114,
-    height: 71,
-    borderRadius: 20,
-    marginBottom: 2,
+    width: 64,
+    height: 40,
+    borderRadius: 8,
   },
   user: {
-    color: "#475569",
+    color: "#1F2937",
     fontSize: 13,
     fontWeight: "600",
     lineHeight: 16,
-    maxWidth: 240,
+    maxWidth: 170,
   },
   userMeta: {
     color: "#64748B",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "500",
     lineHeight: 14,
-    maxWidth: 240,
+    maxWidth: 170,
   },
 });

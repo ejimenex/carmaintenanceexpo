@@ -8,6 +8,54 @@ type RuntimeMessage = {
 };
 
 const messageCatalog: Record<string, RuntimeMessage> = {
+  google_token_not_valid: {
+    es: "Google no pudo confirmar tu cuenta. Intenta de nuevo.",
+    en: "Google could not confirm your account. Please try again.",
+  },
+  google_sign_in_failed: {
+    es: "No se pudo iniciar sesion con Google. Intenta de nuevo.",
+    en: "Could not sign in with Google. Please try again.",
+  },
+  google_not_configured: {
+    es: "El inicio de sesion con Google aun no esta configurado.",
+    en: "Google sign-in is not configured yet.",
+  },
+  google_only_on_mobile: {
+    es: "El inicio de sesion con Google solo funciona en la app movil.",
+    en: "Google sign-in only works in the mobile app.",
+  },
+  play_services_not_available: {
+    es: "Actualiza Google Play Services para continuar.",
+    en: "Update Google Play Services to continue.",
+  },
+  email_not_confirmed: {
+    es: "Confirma tu correo en Google antes de entrar.",
+    en: "Verify your email with Google before signing in.",
+  },
+  user_blocked: {
+    es: "Tu cuenta esta bloqueada.",
+    en: "Your account is blocked.",
+  },
+  user_not_exist: {
+    es: "Esta cuenta ya no existe.",
+    en: "This account no longer exists.",
+  },
+  email_already_exist: {
+    es: "Ya existe una cuenta con ese correo.",
+    en: "An account with that email already exists.",
+  },
+  session_expired: {
+    es: "Tu sesion termino. Inicia sesion de nuevo.",
+    en: "Your session ended. Please sign in again.",
+  },
+  user_preference_required: {
+    es: "Elige tu idioma, pais y moneda en Configuracion antes de continuar.",
+    en: "Choose your language, country and currency in Settings before continuing.",
+  },
+  resource_not_found: {
+    es: "No se encontro el registro.",
+    en: "Record not found.",
+  },
   operation_completed_successfully: {
     es: "Operacion completada correctamente",
     en: "Operation completed successfully",
@@ -215,6 +263,18 @@ const messageCatalog: Record<string, RuntimeMessage> = {
 };
 
 const aliases: Record<string, keyof typeof messageCatalog> = {
+  "googletokennotvalid": "google_token_not_valid",
+  "googlesigninfailed": "google_sign_in_failed",
+  "googlenotconfigured": "google_not_configured",
+  "googleonlyonmobile": "google_only_on_mobile",
+  "playservicesnotavailable": "play_services_not_available",
+  "emailnotconfirmed": "email_not_confirmed",
+  "userblocked": "user_blocked",
+  "usernotexist": "user_not_exist",
+  "emailalreadyexist": "email_already_exist",
+  "sessionexpired": "session_expired",
+  "userpreferencerequired": "user_preference_required",
+  "resource not found": "resource_not_found",
   "operation completed successfully": "operation_completed_successfully",
   "operacion completada correctamente": "operation_completed_successfully",
   "an error occurred": "an_error_occurred",
